@@ -1,52 +1,40 @@
-def simular_competencia(rounds):
+def procesar_competencia(rounds):
     stats = {}
 
-    for ronda in rounds:
-        theme = ronda['theme']
-        scores = ronda['scores']
+    for ronda_num, ronda in enumerate(rounds, start=1):
+        print(f"\nRonda {ronda_num} - {ronda['theme']}:")
 
-        print(f"\n--- Ronda: {theme} ---")
+        scores = ronda["scores"]
+        resultados_ronda = {}
 
-        ganador = None
-        max_puntaje = -1
-
+        # Calcular puntajes de la ronda
         for participante, jueces in scores.items():
-            puntaje = sum(jueces.values())
+            total = sum(jueces.values())
+            resultados_ronda[participante] = total
 
             if participante not in stats:
                 stats[participante] = {
-                    'total': 0,
-                    'wins': 0,
-                    'best': 0,
-                    'rounds': 0
+                    "total": 0,
+                    "wins": 0,
+                    "best": 0,
+                    "rounds": 0
                 }
 
-            stats[participante]['total'] += puntaje
-            stats[participante]['rounds'] += 1
+            stats[participante]["total"] += total
+            stats[participante]["rounds"] += 1
 
-            if puntaje > stats[participante]['best']:
-                stats[participante]['best'] = puntaje
+            if total > stats[participante]["best"]:
+                stats[participante]["best"] = total
 
-            if puntaje > max_puntaje:
-                max_puntaje = puntaje
-                ganador = participante
+        # Ganador de la ronda
+        ganador = max(resultados_ronda, key=resultados_ronda.get)
+        stats[ganador]["wins"] += 1
 
-        stats[ganador]['wins'] += 1
+        print(f"  Ganador: {ganador} ({resultados_ronda[ganador]} pts)")
 
-        print(f"Ganador de la ronda: {ganador} ({max_puntaje} puntos)")
+        # Tabla parcial
+        print("  Tabla parcial:")
+        for p, s in sorted(stats.items(), key=lambda x: x[1]["total"], reverse=True):
+            print(f"    {p}: {s['total']} pts")
 
-        # ranking parcial
-        ranking = sorted(stats.items(), key=lambda x: x[1]['total'], reverse=True)
-
-        print("Tabla parcial:")
-        for nombre, data in ranking:
-            print(f"{nombre}: {data['total']} pts")
-
-    # tabla final
-    print("\n=== RESULTADO FINAL ===")
-
-    ranking_final = sorted(stats.items(), key=lambda x: x[1]['total'], reverse=True)
-
-    for nombre, data in ranking_final:
-        promedio = data['total'] / data['rounds']
-        print(f"{nombre} | Total: {data['total']} | Wins: {data['wins']} | Best: {data['best']} | Prom: {promedio:.2f}")
+    return stats
